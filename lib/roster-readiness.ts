@@ -8,7 +8,7 @@ export function leaderRequirementMessage(participantCount: number, required: num
 }
 
 export function requiredLeaders(participantCount: number) {
-  return Math.max(1, Math.ceil(participantCount / 10));
+  return participantCount > 10 ? 2 : 1;
 }
 
 export function rosterReadiness(participantCount: number, leaderCount: number, submittedAt: string | null, missingRegistrations = 0, teamIssues: string[] = []) {
