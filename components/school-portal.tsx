@@ -79,12 +79,13 @@ export function SchoolPortal() {
       <Info label="Dalībnieki" value={data.participants.length} icon={<Users/>}/>
       <Info label="Komandas vadītāji" value={`${data.leaders.length} / ${data.requiredLeaders}`} icon={<UserRoundPlus/>} warning={data.leaders.length < data.requiredLeaders}/>
     </section>
-    {data.leaders.length < data.requiredLeaders && <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 font-bold text-amber-900">{leaderRequirementMessage(data.participants.length, data.requiredLeaders, data.leaders.length)}</div>}
+    {data.participants.length > 0 && data.leaders.length < data.requiredLeaders && <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 font-bold text-amber-900">{leaderRequirementMessage(data.participants.length, data.requiredLeaders, data.leaders.length)}</div>}
     <section aria-label="Drošības lapa" className="mb-7 grid rounded-3xl border bg-white md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div className="min-w-0 p-5">
         <h2 className="text-xl font-black">Drošības lapa</h2>
         <p className="mt-2 text-sm text-muted-foreground">Lejupielādējiet lapu un parakstiet to.</p>
         <Button asChild className="mt-4 max-w-full whitespace-normal bg-[#0c0942]"><Link href="/skolai/drosibas-lapa"><FileSignature /> Lejupielādēt drošības lapu</Link></Button>
+        <p className="mt-2 text-sm text-muted-foreground">Lejupielādējiet drošības lapu, kad ir ievadīti visi dalībnieki. Drošības lapā automātiski tiks iekļauti visi sistēmā pievienotie dalībnieki.</p>
       </div>
       <SafetyUpload schoolId={data.school.id} revision={data.school.rosterRevision} document={data.safetyDocument} onSaved={() => load(true)} />
     </section>
