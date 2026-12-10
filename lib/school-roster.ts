@@ -36,6 +36,15 @@ async function validateRegistrations(tx: Transaction, input: ParticipantInput, s
       throw new Error(`${category.name}: dzimšanas gads neatbilst kategorijai.`);
     if (category.gender !== "X" && category.gender !== input.gender)
       throw new Error(`${category.name}: dzimums neatbilst kategorijai.`);
+    if (sportCode === "skating") {
+      const group = category.code.replace(/-[fm]$/, "");
+      const [capacity] = await tx.select({ total: sql<number>`count(*)::int` })
+        .from(entries).innerJoin(categories, eq(entries.categoryId, categories.id))
+        .innerJoin(participants, eq(entries.participantId, participants.id))
+        .where(and(eq(categories.sportId, category.sportId), inArray(categories.code, [`${group}-f`, `${group}-m`]),
+          eq(participants.active, true), input.id ? sql`${entries.participantId} <> ${input.id}` : undefined));
+      if (capacity.total >= 36) throw new Error(`Slidošana: ${group}. grupā sasniegts 36 dalībnieku limits.`);
+    }
     const registration = input.registrations.find(item => item.categoryId === category.id)!;
     if (sportCode !== "winter-orienteering") registration.siacNumber = "";
     const categoryEntries = otherEntries.filter(entry => entry.categoryId === category.id);
@@ -71,7 +80,7 @@ async function lockSportLimits(tx: Transaction, registrations: ParticipantInput[
   if (!sportIds.length) return [];
   // Serialize registrations for each sport before reading capacity.
   const locked = await tx.select().from(sports)
-    .where(and(inArray(sports.id, sportIds), eq(sports.mode, "team"))).orderBy(asc(sports.id)).for("update");
+    .where(and(inArray(sports.id, sportIds), sql`(${sports.mode} = 'team' or ${sports.code} = 'skating')`)).orderBy(asc(sports.id)).for("update");
   if (!locked.length) return [];
   const teamSportIds = new Set(locked.map(sport => sport.id));
   const selectedGroups = selected.filter(category => teamSportIds.has(category.sportId));
@@ -82,6 +91,7 @@ async function lockSportLimits(tx: Transaction, registrations: ParticipantInput[
   const values = new Map(ruleRows.map(row => [row.key, row.value]));
   const limits: { sportId: number; categoryId?: number; label: string; limit: number; before: number }[] = [];
   for (const sport of locked) {
+    if (sport.mode !== "team") continue;
     const limit = sportTeamLimit(sport.code, values.get(sportTeamLimitKey(sport.id)));
     if (limit !== null) limits.push({ sportId: sport.id, label: sport.name, limit, before: await countTeams(tx, sport.id) });
     for (const category of selectedGroups.filter(group => group.sportId === sport.id)) {
