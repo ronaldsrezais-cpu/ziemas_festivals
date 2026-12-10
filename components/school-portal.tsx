@@ -148,7 +148,9 @@ function ParticipantForm({ sports, entries, onSave, participant, registrations }
     <label className="form-label">Dzimšanas gads<input className="form-control" type="number" min="2000" max="2030" value={birthYear} onChange={e => changeDemographics(e.target.value, gender)} required /></label>
     <label className="form-label">Dzimums<select className="form-control" value={gender} onChange={e => changeDemographics(birthYear, e.target.value as "F" | "M")}><option value="F">Meitenes / jaunietes</option><option value="M">Zēni / jaunieši</option></select></label>
   </div><div>
-    <div className="mb-3 flex items-center justify-between"><h3 className="font-black">Sporta veidi</h3><Button type="button" variant="outline" size="sm" onClick={() => setRows(values => [...values, { sportId: "", categoryId: "", teamName: "" }])}><Plus /> Vēl viens</Button></div>
+    <h3 className="mb-3 font-black">Sporta veids un disciplīna</h3>
+    <p className="mb-3 text-sm text-muted-foreground">Katru dalībnieku var pieteikt tikai vienā disciplīnā.</p>
+    {rows.length > 1 && <p className="mb-3 text-sm text-amber-900">Lai saglabātu izmaiņas, atstājiet vienu disciplīnu.</p>}
     <p className="mb-3 text-sm text-muted-foreground">Izvēlieties sporta veidu — grupu sistēma noteiks pēc dzimšanas gada un dzimuma. Ja pieejamas vairākas disciplīnas vai ieskaites, izvēlieties nepieciešamo.</p>
     {sports.every(sport => !sport.categories.length) && <p className="mb-3 rounded-xl bg-amber-50 p-3 text-sm font-bold text-amber-900">Administrators vēl nav publicējis jaunā gada kategorijas.</p>}
     <div className="grid gap-3">{resolvedRows.map(({ row, sport, options, selected, automatic }, index) => {
@@ -164,7 +166,7 @@ function ParticipantForm({ sports, entries, onSave, participant, registrations }
             {selected ? <><strong className="mt-1 block">{selected.name}</strong><span className="mt-1 block text-xs text-muted-foreground">{selected.discipline} · {selected.minBirthYear}–{selected.maxBirthYear}. dzimšanas gads</span></> : <p className={`mt-1 text-sm ${sport && birthYear && !options.length ? "text-amber-900" : "text-muted-foreground"}`}>{!sport ? "Izvēlieties sporta veidu." : !birthYear ? "Norādiet dzimšanas gadu." : !options.length ? "Šajā sporta veidā nav dzimšanas gadam un dzimumam atbilstošas grupas." : "Izvēlieties disciplīnu vai ieskaites veidu."}</p>}
           </div>
         </div>
-        <Button type="button" variant="ghost" size="icon" aria-label={`Noņemt ${index + 1}. sporta pieteikumu`} className="self-end text-red-700" disabled={rows.length === 1} onClick={() => setRows(values => values.filter((_, i) => i !== index))}><Trash2 /></Button>
+        {rows.length > 1 && <Button type="button" variant="ghost" size="icon" aria-label={`Noņemt ${index + 1}. sporta pieteikumu`} className="self-end text-red-700" disabled={rows.length === 1} onClick={() => setRows(values => values.filter((_, i) => i !== index))}><Trash2 /></Button>}
         {sport?.code === "winter-orienteering" && <label className="form-label sm:col-span-2">SIAC numurs (neobligāts)<input className="form-control" inputMode="numeric" maxLength={40} value={row.siacNumber ?? ""} onChange={e => updateRow(index, { siacNumber: e.target.value })} placeholder="Dalībnieka SIAC numurs" /><span className="text-xs font-normal text-muted-foreground">Ja numurs nav zināms, lauku var atstāt tukšu.</span></label>}
         {sport?.mode === "team" && selected && (selected.requireMixedTeam || selected.totalTeamLimit !== null) && <div className="text-xs text-muted-foreground sm:col-span-2">
           {selected.requireMixedTeam && <p>Komandā jābūt vismaz vienai meitenei un vienam zēnam.</p>}

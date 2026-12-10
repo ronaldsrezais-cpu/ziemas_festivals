@@ -17,8 +17,7 @@ export const participantSchema = z.object({
     teamNumber: z.number().int().positive().optional(),
     teamName: z.string().trim().max(80).optional(),
     siacNumber: z.string().trim().max(40).optional(),
-  })).min(1).refine(items => new Set(items.map(item => item.categoryId)).size === items.length,
-    "Vienu kategoriju vienam dalībniekam drīkst izvēlēties tikai vienu reizi."),
+  })).length(1, "Katru dalībnieku var pieteikt tikai vienā disciplīnā."),
 });
 
 export type ParticipantInput = z.infer<typeof participantSchema>;
