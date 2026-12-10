@@ -6,7 +6,7 @@ export const sportSeed = [
   { code: "discgolf", name: "Disku golfs", location: "Ērgļi", mode: "team" as const },
   { code: "biathlon", name: "Biatlons", location: "Ērgļi", mode: "individual" as const },
   { code: "snow-volleyball", name: "Sniega volejbols", location: "Ērgļi", mode: "team" as const },
-  { code: "hockey-3x3", name: "Hokejs 3x3", location: "Ērgļi", mode: "team" as const },
+  { code: "hockey-3x3", name: "3x3 Hokejs", location: "Ērgļi", mode: "team" as const },
   { code: "table-hockey", name: "Galda hokejs", location: "Ērgļi", mode: "team" as const },
   { code: "cross-country", name: "Distanču slēpošana", location: "Ērgļi", mode: "individual" as const },
   { code: "skating", name: "Slidošana", location: "Ērgļi", mode: "individual" as const },
@@ -15,7 +15,7 @@ export const sportSeed = [
   { code: "freestyle-ski", name: "Frīstaila slēpošana", location: "Briežkalns", mode: "individual" as const },
   { code: "freestyle-snowboard", name: "Frīstaila snovbords", location: "Briežkalns", mode: "individual" as const },
   { code: "sledding", name: "Ragaviņu sports", location: "Briežkalns", mode: "team" as const },
-  { code: "winter-orienteering", name: "Ziemas orientēšanās", location: "", mode: "individual" as const },
+  { code: "winter-orienteering", name: "Orientēšanās ar slēpēm", location: "", mode: "individual" as const },
 ];
 
 type CategoryDraft = { sportCode: string; code: string; name: string; discipline: string; gender: "F" | "M" | "X"; minBirthYear: number; maxBirthYear: number; teamMin?: number; teamMax?: number; schoolLimit?: number | null };
@@ -27,8 +27,8 @@ const categoryDrafts: CategoryDraft[] = [
   { sportCode: "discgolf", code: "team", name: "Komandu ieskaite", discipline: "Disku golfs", gender: "X", minBirthYear: 2008, maxBirthYear: 2014, teamMin: 3, teamMax: 4, schoolLimit: 2 },
   { sportCode: "snow-volleyball", code: "group-1", name: "1. grupa", discipline: "Sniega volejbols", gender: "X", minBirthYear: 2007, maxBirthYear: 2010, teamMin: 3, teamMax: 5, schoolLimit: 1 },
   { sportCode: "snow-volleyball", code: "group-2", name: "2. grupa", discipline: "Sniega volejbols", gender: "X", minBirthYear: 2011, maxBirthYear: 2015, teamMin: 3, teamMax: 5, schoolLimit: 1 },
-  { sportCode: "hockey-3x3", code: "elite", name: "Elite", discipline: "Hokejs 3x3", gender: "X", minBirthYear: 2010, maxBirthYear: 2013, teamMin: 3, teamMax: 4, schoolLimit: 1 },
-  { sportCode: "hockey-3x3", code: "skills", name: "Meistarība", discipline: "Hokejs 3x3", gender: "X", minBirthYear: 2010, maxBirthYear: 2013, teamMin: 3, teamMax: 4, schoolLimit: 1 },
+  { sportCode: "hockey-3x3", code: "elite", name: "Elite", discipline: "3x3 Hokejs", gender: "X", minBirthYear: 2010, maxBirthYear: 2013, teamMin: 3, teamMax: 4, schoolLimit: 1 },
+  { sportCode: "hockey-3x3", code: "skills", name: "Meistarība", discipline: "3x3 Hokejs", gender: "X", minBirthYear: 2010, maxBirthYear: 2013, teamMin: 3, teamMax: 4, schoolLimit: 1 },
   { sportCode: "table-hockey", code: "group-1", name: "1. grupa", discipline: "Galda hokejs", gender: "X", minBirthYear: 2006, maxBirthYear: 2010, teamMin: 3, teamMax: 5 },
   { sportCode: "table-hockey", code: "group-2", name: "2. grupa", discipline: "Galda hokejs", gender: "X", minBirthYear: 2011, maxBirthYear: 2015, teamMin: 3, teamMax: 5 },
   { sportCode: "sledding", code: "group-1", name: "1. grupa", discipline: "Ragaviņu sports", gender: "X", minBirthYear: 2006, maxBirthYear: 2009, teamMin: 6, teamMax: 6, schoolLimit: 1 },
