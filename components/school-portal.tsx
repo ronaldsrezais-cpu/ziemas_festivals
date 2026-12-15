@@ -64,13 +64,14 @@ export function SchoolPortal() {
     {error && <p className="mb-5 rounded-2xl bg-red-50 p-4 font-bold text-red-800">{error}</p>}
     {notice && <p role="status" className="mb-5 rounded-2xl bg-emerald-50 p-4 font-bold text-emerald-900">{notice}</p>}
     {!data.rosterEditable && <p className="mb-5 rounded-2xl bg-amber-50 p-4 font-bold text-amber-900">Komandas sastāva pievienošana un labošana ir slēgta. Saglabātie dalībnieki paliek reģistrēti. Ja sastāvs nav apstiprināts vai vajadzīgas izmaiņas, sazinieties ar organizatoru.</p>}
-    <section className={`mb-6 flex flex-wrap items-start justify-between gap-5 rounded-2xl border-2 p-6 ${data.readiness.submitted ? "border-emerald-300 bg-emerald-50" : "border-[#2910bf] bg-[#e9ecff]"}`}>
+    <section className={`mb-6 flex flex-col items-start gap-4 rounded-2xl border-2 p-6 ${data.readiness.submitted ? "border-emerald-300 bg-emerald-50" : "border-[#2910bf] bg-[#e9ecff]"}`}>
       <div>
         <h2 className="text-xl font-black">Komandas sastāvs: {data.readiness.submitted ? "apstiprināts" : "nav apstiprināts"}</h2>
         <p className="mt-2 text-sm text-muted-foreground">Katrs saglabātais dalībnieks jau ir reģistrēts. Ar pogu “Apstiprināt komandas sastāvu” apstipriniet, ka sastāvs ir gatavs. Pēc izmaiņām tas jāapstiprina vēlreiz.</p>
-        {data.readiness.issues.length > 0 && <ul className="mt-2 list-inside list-disc text-sm text-amber-900">{data.readiness.issues.map(issue => <li key={issue}>{issue}</li>)}</ul>}
+        
         {data.readiness.canSubmit && !data.readiness.submitted && <p className="mt-2 text-sm">Pārbaudiet ievadīto sastāvu un nospiediet “Apstiprināt komandas sastāvu”.</p>}
       </div>
+      {data.readiness.issues.length > 0 && <div role="status" className="w-full rounded-xl border-2 border-red-500 bg-red-50 p-4 text-red-900"><h3 className="text-base font-black">Lai apstiprinātu komandas sastāvu, vēl nepieciešams:</h3><ul className="mt-2 list-disc space-y-2 pl-5 text-base font-semibold">{data.readiness.issues.map(issue => <li key={issue}>{issue}</li>)}</ul></div>}
       <Button size="lg" className="min-h-14 w-full max-w-full whitespace-normal bg-[#2910bf] px-4 text-base font-black shadow-md sm:w-auto sm:px-8" onClick={submitRoster} disabled={!data.rosterEditable || !data.readiness.canSubmit || data.readiness.submitted || submitting}>
         {submitting ? <Loader2 className="animate-spin" /> : <Save />} {data.readiness.submitted ? "Sastāvs apstiprināts" : "Apstiprināt komandas sastāvu"}
       </Button>
