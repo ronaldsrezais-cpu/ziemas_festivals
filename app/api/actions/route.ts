@@ -513,6 +513,44 @@ export async function GET(request: Request) {
   }
 }
 
+// Notify the festival organiser only after a school application has been saved.
+async function notifySchoolRegistration(school: Pick<typeof schools.$inferSelect, "id" | "name" | "municipality">) {
+  try {
+    const env = runtimeEnv();
+    if (!emailConfiguration().readyToTest) {
+      console.warn("School registration notification skipped: email not configured", school.id);
+      return;
+    }
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      signal: AbortSignal.timeout(10_000),
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY!.trim()}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `school-registration-${school.id}`,
+      },
+      body: JSON.stringify({
+        from: env.EMAIL_FROM!.trim(),
+        to: ["ziemasfestivals@lsfp.lv"],
+        subject: "Jauns skolas pieteikums – " + school.name.replace(/[\r\n]+/g, " "),
+        text: [
+          "Saņemts jauns Latvijas skolu Ziemas festivāla pieteikums!",
+          "",
+          "Skola: " + school.name,
+          "Novads vai valstspilsēta: " + school.municipality,
+          "",
+          "Pieteikums gaida apstiprināšanu administratora sadaļā:",
+          "https://ziemas-festivals.vercel.app/admin",
+        ].join("\n"),
+      }),
+    });
+    if (!response.ok) console.warn("School registration notification rejected", school.id, response.status);
+  } catch {
+    // A temporary email delivery failure must not invalidate the saved application.
+    console.warn("School registration notification failed", school.id);
+  }
+}
+
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return Response.json({ error: "Nav atļauts." }, { status: 403 });
   try {
@@ -536,6 +574,7 @@ export async function POST(request: Request) {
         .insert(schools)
         .values({ ...data, email: data.email.toLowerCase() })
         .returning();
+      await notifySchoolRegistration(school);
       return Response.json(
         {
           school,
