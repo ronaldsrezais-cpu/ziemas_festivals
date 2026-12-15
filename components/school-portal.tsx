@@ -60,10 +60,10 @@ export function SchoolPortal() {
   async function logout() { await action({ action: "logout" }); setData(null); }
 
   return <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-    <div className="flex flex-wrap items-start justify-between gap-4"><PageHeading eyebrow={data.school.municipality} title={data.school.name}/><div className="flex flex-wrap items-center justify-end gap-3"><section className="flex flex-wrap items-center gap-2">
+    <div className="mb-8"><p className="eyebrow mb-3">{data.school.municipality}</p><div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3"><h1 className="section-title min-w-0 text-4xl sm:text-5xl">{data.school.name}</h1><div className="flex flex-wrap items-center gap-3"><section className="flex flex-wrap items-center gap-2">
       <Info label="Dalībnieki" value={data.participants.length} icon={<Users/>}/>
       <Info label="Komandas vadītāji" value={`${data.leaders.length} / ${data.requiredLeaders}`} icon={<UserRoundPlus/>} warning={data.leaders.length < data.requiredLeaders}/>
-    </section><div className="flex flex-wrap items-center gap-2"><SchoolNameEditor name={data.school.name} onSave={async (name, previousName) => { await action({ action: "rename-school", name, previousName }); setNotice("Skolas nosaukums saglabāts."); }} /><Button variant="outline" onClick={logout}><LogOut/> Iziet</Button></div></div></div>
+    </section><div className="flex flex-wrap items-center gap-2"><SchoolNameEditor name={data.school.name} onSave={async (name, previousName) => { await action({ action: "rename-school", name, previousName }); setNotice("Skolas nosaukums saglabāts."); }} /><Button variant="outline" size="sm" onClick={logout}><LogOut/> Iziet</Button></div></div></div></div>
     {error && <p className="mb-5 rounded-2xl bg-red-50 p-4 font-bold text-red-800">{error}</p>}
     {notice && <p role="status" className="mb-5 rounded-2xl bg-emerald-50 p-4 font-bold text-emerald-900">{notice}</p>}
     {!data.rosterEditable && <p className="mb-5 rounded-2xl bg-amber-50 p-4 font-bold text-amber-900">Komandas sastāva pievienošana un labošana ir slēgta. Saglabātie dalībnieki paliek reģistrēti. Ja sastāvs nav apstiprināts vai vajadzīgas izmaiņas, sazinieties ar organizatoru.</p>}
