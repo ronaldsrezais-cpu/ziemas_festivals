@@ -162,7 +162,7 @@ export function PublicDashboard({ configured = true }: { configured?: boolean })
     <main>
       <FestivalHero />
       {configured && <PublicStartProtocols />}
-      <div id="dalibnieki" className="mx-auto max-w-7xl px-5 pt-12 sm:px-8 sm:pt-16">
+      <div id="dalibnieki" className="scroll-mt-24 mx-auto max-w-7xl px-5 pt-12 sm:px-8 sm:pt-16">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div><p className="eyebrow mb-3">Seko līdzi festivālam</p><h2 className="section-title text-3xl sm:text-4xl">Dalībnieki un rezultāti</h2></div>
           <p className="max-w-sm text-base leading-6 text-muted-foreground">Atrodi savu skolu un seko sacensību rezultātiem un medaļu kopvērtējumam.</p>
