@@ -1,6 +1,7 @@
+import { formatPersonName } from "@/lib/person-name";
 import { resultTeamName } from "@/lib/team-results";
 import { withTransaction } from "@/db/transaction";
-import { and, asc, desc, eq, inArray, like, or } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, like, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { municipalityOptions } from "@/lib/municipalities";
 import { getDb } from "@/db";
@@ -255,6 +256,7 @@ async function adminView() {
         sportId: judges.sportId,
         sportName: sports.name,
         active: judges.active,
+        accreditationOnly: sql<boolean>`(${judges.passwordHash} = 'accreditation-only')`,
       })
       .from(judges)
       .innerJoin(sports, eq(judges.sportId, sports.id))
@@ -375,7 +377,7 @@ async function adminAccreditationView() {
       })
       .from(judges)
       .innerJoin(sports, eq(judges.sportId, sports.id))
-      .where(eq(judges.active, true))
+      .where(or(eq(judges.active, true), and(eq(judges.active, false), eq(judges.passwordHash, "accreditation-only"))))
       .orderBy(asc(sports.sortOrder), asc(judges.fullName)),
   ]);
   return {
@@ -444,8 +446,14 @@ async function judgeView(judgeId: number) {
     .from(uploads)
     .where(eq(uploads.sportId, judge.sportId))
     .orderBy(desc(uploads.createdAt));
+  const colleagues = await db.select({
+    id: judges.id, fullName: judges.fullName, active: judges.active,
+  }).from(judges).where(and(eq(judges.sportId, judge.sportId),
+    or(eq(judges.active, true), eq(judges.passwordHash, "accreditation-only"))))
+    .orderBy(asc(judges.fullName));
   return {
     judge,
+    colleagues,
     categories: categoryRows,
     entries: entryRows,
     results: resultRows,
@@ -614,6 +622,30 @@ export async function POST(request: Request) {
       if (!expected || password !== expected)
         return Response.json({ error: "Nepareiza parole." }, { status: 401 });
       await createSession("admin", 0);
+      return Response.json({ ok: true });
+    }
+
+    if (action === "add-accreditation-judge" || action === "remove-accreditation-judge") {
+      const session = await getSession("judge");
+      if (!session) return Response.json({ error: "Nepieciešama tiesneša piekļuve." }, { status: 401 });
+      const [actor] = await db.select({ sportId: judges.sportId }).from(judges)
+        .where(and(eq(judges.id, session.subjectId), eq(judges.active, true))).limit(1);
+      if (!actor) return Response.json({ error: "Nav atļauts." }, { status: 403 });
+      if (action === "remove-accreditation-judge") {
+        const id = z.number().int().positive().parse(payload.id);
+        const removed = await db.delete(judges).where(and(eq(judges.id, id), eq(judges.sportId, actor.sportId),
+          eq(judges.active, false), eq(judges.passwordHash, "accreditation-only"))).returning({ id: judges.id });
+        if (!removed.length) return Response.json({ error: "Tiesnesis nav atrasts vai viņam ir sistēmas piekļuve." }, { status: 404 });
+        return Response.json({ ok: true });
+      }
+      const fullName = formatPersonName(z.string().trim().min(3).max(120).parse(payload.fullName));
+      if (!/\p{L}.*\s+.*\p{L}/u.test(fullName)) throw new Error("Norādiet vārdu un uzvārdu.");
+      await withTransaction(async tx => {
+        await tx.select({ id: sports.id }).from(sports).where(eq(sports.id, actor.sportId)).for("update");
+        const existing = await tx.select({ fullName: judges.fullName }).from(judges).where(eq(judges.sportId, actor.sportId));
+        if (existing.some(person => formatPersonName(person.fullName) === fullName)) throw new Error("Šis tiesnesis jau ir sporta veida sarakstā.");
+        await tx.insert(judges).values({ sportId: actor.sportId, fullName, active: false, passwordHash: "accreditation-only" });
+      });
       return Response.json({ ok: true });
     }
 

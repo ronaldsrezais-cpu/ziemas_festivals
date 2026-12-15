@@ -56,6 +56,7 @@ type Result = {
 };
 type JudgeData = {
   judge: { id: number; fullName: string; sportId: number; sportName: string; sportMode: "individual" | "team" };
+  colleagues: Array<{ id: number; fullName: string; active: boolean }>;
   categories: Category[];
   entries: Entry[];
   results: Result[];
@@ -196,7 +197,9 @@ export function JudgePortal() {
           >
             Pievienotie faili
           </TabsTrigger>
+          <TabsTrigger value="accreditations" className="min-h-11 px-5 data-[state=active]:bg-[#d2d61d] data-[state=active]:text-[#0c0942]">Tiesnešu akreditācija</TabsTrigger>
         </TabsList>
+        <TabsContent value="accreditations"><JudgeAccreditations data={data} save={async payload => { await action(payload); await load(true); }} /></TabsContent>
         <TabsContent value="contacts"><JudgeContacts /></TabsContent>
         <TabsContent value="start-protocols"><JudgeStartProtocols sportId={data.judge.sportId} judgeId={data.judge.id} /></TabsContent>
         <TabsContent value="participants"><div className="mb-5 rounded-2xl bg-[#e9ecff] p-5"><h2 className="text-xl font-black">Reģistrētie dalībnieki</h2><p className="mt-2">Šeit skatiet un eksportējiet skolu pieteiktos dalībniekus. Sacensību rezultātus ievadiet vai importējiet sadaļā “Rezultāti”.</p></div><ParticipantList /></TabsContent>
@@ -282,6 +285,43 @@ export function JudgePortal() {
       </Tabs>
     </main>
   );
+}
+
+function JudgeAccreditations({ data, save }: { data: JudgeData; save: (payload: Record<string, unknown>) => Promise<void> }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  async function add(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await save({ action: "add-accreditation-judge", fullName: new FormData(form).get("fullName") });
+      form.reset(); setNotice("Tiesnesis pievienots akreditācijai.");
+    } catch (e) { setError(e instanceof Error ? e.message : "Neizdevās pievienot."); }
+    finally { setBusy(false); }
+  }
+  async function remove(id: number, name: string) {
+    if (!confirm(`Noņemt ${name} no akreditāciju saraksta?`)) return;
+    setBusy(true); setError(""); setNotice("");
+    try { await save({ action: "remove-accreditation-judge", id }); setNotice("Tiesnesis noņemts."); }
+    catch (e) { setError(e instanceof Error ? e.message : "Neizdevās noņemt."); }
+    finally { setBusy(false); }
+  }
+  return <section className="glass-panel rounded-3xl p-5">
+    <h2 className="text-xl font-black">Tiesnešu akreditācija · {data.judge.sportName}</h2>
+    <p className="mt-2 text-sm text-muted-foreground">Pievienojiet kolēģus, kuriem nepieciešamas akreditācijas kartes. Pievienotajiem tiesnešiem netiek piešķirta piekļuve sistēmai.</p>
+    <form onSubmit={add} className="my-5 flex flex-wrap items-end gap-3">
+      <label className="form-label min-w-0 flex-1">Vārds, uzvārds<input className="form-control" name="fullName" required minLength={3} maxLength={120} disabled={busy}/></label>
+      <Button type="submit" disabled={busy} className="bg-[#0c0942]">Pievienot tiesnesi</Button>
+    </form>
+    {error && <p role="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-red-800">{error}</p>}
+    {notice && <p role="status" className="mb-4 rounded-xl bg-emerald-50 p-3 text-emerald-800">{notice}</p>}
+    <div className="divide-y">{data.colleagues.map(person => <div key={person.id} className="flex flex-wrap items-center justify-between gap-2 py-3">
+      <div><strong>{person.fullName}</strong><p className="text-xs text-muted-foreground">{person.active ? "Ar sistēmas piekļuvi" : "Tikai akreditācijai"}</p></div>
+      {!person.active && <Button variant="outline" size="sm" disabled={busy} onClick={() => remove(person.id, person.fullName)}><Trash2/> Noņemt</Button>}
+    </div>)}</div>
+  </section>;
 }
 
 function JudgeLogin({

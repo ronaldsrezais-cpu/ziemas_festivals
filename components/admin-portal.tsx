@@ -85,6 +85,7 @@ type AdminData = {
     sportName: string;
     sportId: number;
     active: boolean;
+    accreditationOnly: boolean;
   }>;
   outbox: OutboxItem[];
   emailConfigured: boolean;
@@ -816,7 +817,7 @@ function JudgesSection({
               <tr key={judge.id}>
                 <td className="font-black">{judge.fullName}</td>
                 <td>{judge.sportName}</td>
-                <td>{judge.active ? "Aktīvs" : "Neaktīvs"}</td>
+                <td>{judge.accreditationOnly ? "Tikai akreditācijai" : judge.active ? "Aktīvs" : "Neaktīvs"}</td>
                 <td><JudgeAccessControls judge={judge} savePassword={savePassword} remove={remove} /></td>
               </tr>
             ))}

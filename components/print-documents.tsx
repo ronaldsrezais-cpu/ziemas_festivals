@@ -225,7 +225,7 @@ export function AdminAccreditationSheets({ initialGroup = "all" }: { initialGrou
           </select>
         </label>
         <p className="mt-3 text-sm" role="status">Drukai atlasītas kartes: <strong>{people.length}</strong>. Katrai kartei ir priekšpuse un aizmugure.</p>
-        <p className="mt-1 text-sm text-muted-foreground">Pieejamas apstiprināto skolu dalībnieku un vadītāju, kā arī aktīvo tiesnešu kartes.</p>
+        <p className="mt-1 text-sm text-muted-foreground">Pieejamas apstiprināto skolu dalībnieku un vadītāju, kā arī tiesnešu kartes (ieskaitot tiesnešus bez sistēmas piekļuves).</p>
       </section>
       <div className="no-print mx-auto mb-6 max-w-[210mm] rounded-xl bg-amber-50 p-4 text-amber-950">
         <strong>Testa akreditācijas karte</strong>
