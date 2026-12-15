@@ -113,9 +113,7 @@ export function SafetySheet() {
         </table>
         <h2 className="mt-8 text-lg font-black">Komandas vadītāji</h2>
         <p className="mb-4 mt-2 text-sm leading-6">
-          Komandas vadītājs ir atbildīgs par dalībnieku drošības un kārtības
-          noteikumu ievērošanu festivāla sacensību vietās, kopīgajos pasākumos
-          un naktsmītnēs.
+          Komandas vadītājs ir atbildīgs par komandas dalībnieku drošības un kārtības noteikumu ievērošanu festivāla norises vietās visā festivāla norises laikā, tostarp sacensībās un kopīgajos pasākumos.
         </p>
         <table className="w-full border-collapse text-sm">
           <thead>
@@ -139,6 +137,7 @@ export function SafetySheet() {
           <p className="font-bold">Skolas atbildīgās personas apliecinājums</p>
           <p className="mt-7">Vārds, uzvārds: __________________________________________________</p>
           <p className="mt-8">Paraksts: _____________________________ Datums: __________________</p>
+          <p className="mt-4 text-xs italic">(Ja dokuments parakstīts ar drošu elektronisko parakstu, dokumenta parakstīšanas datums ir pēdējā pievienotā droša elektroniskā paraksta un tā laika zīmoga pievienošanas datums)</p>
         </section>
       </main>
     </>

@@ -80,6 +80,14 @@ export function SchoolPortal() {
       </Button>
     </section>
     {data.participants.length > 0 && data.leaders.length < data.requiredLeaders && <div className="mb-6 rounded-2xl border border-amber-300 bg-amber-50 p-4 font-bold text-amber-900">{leaderRequirementMessage(data.participants.length, data.requiredLeaders, data.leaders.length)}</div>}
+    <Tabs defaultValue="participants">
+      <TabsList className="mb-6 h-auto max-w-full flex-wrap rounded-2xl bg-[#0c0942] p-1.5 text-white"><TabsTrigger value="participants" className="min-h-11 px-5 data-[state=active]:bg-[#d2d61d] data-[state=active]:text-[#0c0942]">Dalībnieki</TabsTrigger><TabsTrigger value="leaders" className="min-h-11 px-5 data-[state=active]:bg-[#d2d61d] data-[state=active]:text-[#0c0942]">Komandas vadītāji</TabsTrigger><TabsTrigger value="safety" className="min-h-11 px-5 data-[state=active]:bg-[#d2d61d] data-[state=active]:text-[#0c0942]">Drošības lapa</TabsTrigger></TabsList>
+      <TabsContent value="participants">
+        <div className="mb-4 flex justify-end"><Dialog open={participantOpen} onOpenChange={setParticipantOpen}><DialogTrigger asChild><Button disabled={!data.rosterEditable} className="bg-[#0c0942]"><Plus/> Pievienot dalībnieku</Button></DialogTrigger><DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>Pievienot dalībnieku</DialogTitle><DialogDescription>Izvēlieties sporta veidu. Grupa tiks noteikta pēc dalībnieka dzimšanas gada un dzimuma.</DialogDescription></DialogHeader><ParticipantForm sports={data.sports} entries={data.entries} onSave={async (payload) => { await action({ action: "save-participant", ...payload }); setParticipantOpen(false); }} /></DialogContent></Dialog></div>
+        <ParticipantTable data={data} onDelete={async (id) => { if (confirm("Vai noņemt dalībnieku un visus viņa pieteikumus?")) { try { await action({ action: "delete-participant", participantId: id }); } catch (reason) { showError(reason); } } }} onEdit={async (payload) => action({ action: "save-participant", ...payload })}/>
+      </TabsContent>
+      <TabsContent value="leaders"><LeaderSection data={data} onAdd={async (payload) => action({ action: "add-leader", ...payload })} onDelete={async (id) => { try { await action({ action: "delete-leader", leaderId: id }); } catch (reason) { showError(reason); } }}/></TabsContent>
+      <TabsContent value="safety">
     <section aria-label="Drošības lapa" className="mb-7 grid rounded-3xl border bg-white md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
       <div className="min-w-0 p-5">
         <h2 className="text-xl font-black">Drošības lapa</h2>
@@ -89,13 +97,7 @@ export function SchoolPortal() {
       </div>
       <SafetyUpload schoolId={data.school.id} revision={data.school.rosterRevision} document={data.safetyDocument} onSaved={() => load(true)} />
     </section>
-    <Tabs defaultValue="participants">
-      <TabsList className="mb-6 h-auto rounded-2xl bg-[#0c0942] p-1.5 text-white"><TabsTrigger value="participants" className="min-h-11 px-5 data-[state=active]:bg-[#d2d61d] data-[state=active]:text-[#0c0942]">Dalībnieki</TabsTrigger><TabsTrigger value="leaders" className="min-h-11 px-5 data-[state=active]:bg-[#d2d61d] data-[state=active]:text-[#0c0942]">Komandas vadītāji</TabsTrigger></TabsList>
-      <TabsContent value="participants">
-        <div className="mb-4 flex justify-end"><Dialog open={participantOpen} onOpenChange={setParticipantOpen}><DialogTrigger asChild><Button disabled={!data.rosterEditable} className="bg-[#0c0942]"><Plus/> Pievienot dalībnieku</Button></DialogTrigger><DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-3xl"><DialogHeader><DialogTitle>Pievienot dalībnieku</DialogTitle><DialogDescription>Izvēlieties sporta veidu. Grupa tiks noteikta pēc dalībnieka dzimšanas gada un dzimuma.</DialogDescription></DialogHeader><ParticipantForm sports={data.sports} entries={data.entries} onSave={async (payload) => { await action({ action: "save-participant", ...payload }); setParticipantOpen(false); }} /></DialogContent></Dialog></div>
-        <ParticipantTable data={data} onDelete={async (id) => { if (confirm("Vai noņemt dalībnieku un visus viņa pieteikumus?")) { try { await action({ action: "delete-participant", participantId: id }); } catch (reason) { showError(reason); } } }} onEdit={async (payload) => action({ action: "save-participant", ...payload })}/>
       </TabsContent>
-      <TabsContent value="leaders"><LeaderSection data={data} onAdd={async (payload) => action({ action: "add-leader", ...payload })} onDelete={async (id) => { try { await action({ action: "delete-leader", leaderId: id }); } catch (reason) { showError(reason); } }}/></TabsContent>
     </Tabs>
   </main>;
 }

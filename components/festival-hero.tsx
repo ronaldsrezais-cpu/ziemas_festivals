@@ -12,7 +12,7 @@ export function FestivalHero() {
         <p className="mt-7 max-w-md text-lg leading-7 text-white/85 sm:text-xl">Piesaki savu skolu. Pulcē komandu.<br />Tiekamies Festivālā!</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Link href="/registracija" className="inline-flex min-h-13 items-center justify-center gap-6 rounded-md bg-[#d2d61d] px-6 font-bold text-[#0c0942] hover:bg-[#e6e956]">Reģistrēt skolu <ArrowRight className="size-5" /></Link>
-          <Link href="/skolai" className="inline-flex min-h-13 items-center justify-center gap-3 rounded-md border border-[#c7cfff]/40 bg-[#0c0942]/50 px-5 font-medium text-white hover:bg-[#2910bf]"><KeyRound className="size-4" /> Man ir piekļuves kods</Link>
+          <Link href="/skolai" className="inline-flex min-h-13 items-center justify-center gap-3 rounded-md border border-[#c7cfff]/40 bg-[#0c0942]/50 px-5 font-medium text-white hover:bg-[#2910bf]"><KeyRound className="size-4" /> Mana skola</Link>
         </div>
       </div>
       <div className="absolute right-[9%] top-[18%] hidden rotate-[-8deg] rounded-[2rem] bg-white p-6 shadow-xl md:block lg:p-8" aria-hidden="true">
