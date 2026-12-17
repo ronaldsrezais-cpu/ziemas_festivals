@@ -80,7 +80,7 @@ export function SafetySheet() {
           </p>
         </section>
         <p className="mb-4 text-sm leading-6">
-          Esam iepazinušies ar Latvijas skolu Ziemas festivāla drošības un
+          Esam iepazinušies ar Latvijas skolu Ziemas festivāla, kas norisināsies 2027.gada 29.janvārī, Ērgļos, drošības un
           kārtības noteikumiem, apsolām tos ievērot un uzņemties personīgu
           atbildību par to neizpildi. Dalībnieku pienākums ir ievērot
           sabiedriskās kārtības, drošības, ugunsdrošības un vides aizsardzības
