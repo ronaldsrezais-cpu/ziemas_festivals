@@ -161,10 +161,10 @@ function ParticipantForm({ sports, entries, onSave, participant, registrations }
       const choiceLabel = disciplines.size === options.length ? "Disciplīna" : disciplines.size === 1 ? "Ieskaites veids" : "Disciplīna / ieskaites veids";
       const names = teamOptions(entries.filter(entry => entry.categoryId === selected?.id));
       const limits = sport?.mode === "team" ? [
-        { label: "Sporta veidā kopā", used: sport.teamCount, limit: sport.totalTeamLimit },
+        { label: "Pieejamās vietas sporta veidā kopā", used: sport.teamCount, limit: sport.totalTeamLimit },
         ...(selected ? [
-          { label: "Šajā grupā kopā", used: selected.teamCount, limit: selected.totalTeamLimit },
-          { label: "Jūsu skolai šajā grupā", used: names.length, limit: selected.schoolLimit },
+          { label: "Pieejamās vietas grupā kopā", used: selected.teamCount, limit: selected.totalTeamLimit },
+          { label: "Pieejamās vietas Jūsu skolai grupā", used: names.length, limit: selected.schoolLimit },
         ] : []),
       ].flatMap(item => item.limit == null ? [] : [{ ...item, limit: item.limit }]) : [];
       return <div key={index} className="grid min-w-0 items-start gap-3 rounded-2xl bg-[#f0f1ff] p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
@@ -183,7 +183,7 @@ function ParticipantForm({ sports, entries, onSave, participant, registrations }
           {limits.map(({ label, used, limit }) => {
             const remaining = Math.max(0, limit - used);
             return <p key={label} className={remaining === 0 ? "font-bold text-red-800" : "text-muted-foreground"}>
-              {label}: {used} no {limit} pieteiktas. {remaining === 0 ? "Limits sasniegts." : `Brīvas vietas: ${remaining}.`}
+              {label}: {remaining}{remaining === 0 && " (limits sasniegts)"}
             </p>;
           })}
           {limits.some(({ used, limit }) => used >= limit) && <p className="text-sm text-muted-foreground">Jaunu komandu attiecīgajā grupā vai sporta veidā vairs nevar pieteikt. Esošu komandu var papildināt, ja tajā ir vieta.</p>}
