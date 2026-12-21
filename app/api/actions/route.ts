@@ -176,7 +176,7 @@ async function schoolView(schoolId: number) {
     .where(eq(schools.id, schoolId))
     .limit(1);
   if (!school) throw new Error("Skola nav atrasta.");
-  const [leaderRows, participantRows, entryRows, baseSports, rosterSettings, documentRows] = await Promise.all(
+  const [leaderRows, participantRows, entryRows, baseSports, rosterSettings, documentRows, teamCounts] = await Promise.all(
     [
       db
         .select()
@@ -201,15 +201,30 @@ async function schoolView(schoolId: number) {
       getSportsWithCategories(),
       db.select().from(settings).where(or(
         eq(settings.key, "roster_editing_open"),
+        like(settings.key, "sport_team_limit_%"),
         like(settings.key, `${categoryMixedTeamPrefix}%`),
         like(settings.key, `${categoryTeamLimitPrefix}%`),
       )),
       db.select().from(safetyDocuments).where(eq(safetyDocuments.schoolId, schoolId)),
+      db.select({
+        sportId: categories.sportId,
+        categoryId: categories.id,
+        total: sql<number>`count(distinct (${entries.schoolId}, coalesce(nullif(${entries.teamName}, ''), '1. komanda')))::int`,
+      }).from(entries).innerJoin(categories, eq(entries.categoryId, categories.id))
+        .innerJoin(participants, eq(entries.participantId, participants.id))
+        .innerJoin(sports, eq(categories.sportId, sports.id))
+        .where(and(eq(sports.mode, "team"), eq(categories.active, true), eq(participants.active, true)))
+        .groupBy(categories.sportId, categories.id),
     ],
   );
   const settingValues = new Map(rosterSettings.map(row => [row.key, row.value]));
   const sportRows = baseSports.map(sport => ({ ...sport,
-    categories: sport.categories.map(category => ({ ...category, ...categoryTeamRules(category.id, settingValues) })),
+    totalTeamLimit: sportTeamLimit(sport.code, settingValues.get(sportTeamLimitKey(sport.id))),
+    teamCount: teamCounts.filter(row => row.sportId === sport.id).reduce((sum, row) => sum + row.total, 0),
+    categories: sport.categories.map(category => ({
+      ...category, ...categoryTeamRules(category.id, settingValues),
+      teamCount: teamCounts.find(row => row.categoryId === category.id)?.total ?? 0,
+    })),
   }));
   return {
     school: { ...school, accessCodeHash: undefined },

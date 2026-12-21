@@ -14,8 +14,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-type Category = { id: number; name: string; discipline: string; gender: "F" | "M" | "X"; minBirthYear: number; maxBirthYear: number; teamMin: number; teamMax: number; schoolLimit: number | null; totalTeamLimit: number | null; requireMixedTeam: boolean };
-type Sport = { id: number; code: string; name: string; mode: "individual" | "team"; categories: Category[] };
+type Category = { id: number; name: string; discipline: string; gender: "F" | "M" | "X"; minBirthYear: number; maxBirthYear: number; teamMin: number; teamMax: number; schoolLimit: number | null; totalTeamLimit: number | null; teamCount: number; requireMixedTeam: boolean };
+type Sport = { id: number; code: string; name: string; mode: "individual" | "team"; totalTeamLimit: number | null; teamCount: number; categories: Category[] };
 type PortalData = {
   school: { id: number; name: string; municipality: string; teacherName: string; teacherRole: string; email: string; phone: string; rosterRevision: number };
   leaders: Array<{ id: number; fullName: string; role: string; email: string | null; phone: string | null }>;
@@ -160,6 +160,13 @@ function ParticipantForm({ sports, entries, onSave, participant, registrations }
       const disciplines = new Set(options.map(category => category.discipline));
       const choiceLabel = disciplines.size === options.length ? "Disciplīna" : disciplines.size === 1 ? "Ieskaites veids" : "Disciplīna / ieskaites veids";
       const names = teamOptions(entries.filter(entry => entry.categoryId === selected?.id));
+      const limits = sport?.mode === "team" ? [
+        { label: "Sporta veidā kopā", used: sport.teamCount, limit: sport.totalTeamLimit },
+        ...(selected ? [
+          { label: "Šajā grupā kopā", used: selected.teamCount, limit: selected.totalTeamLimit },
+          { label: "Jūsu skolai šajā grupā", used: names.length, limit: selected.schoolLimit },
+        ] : []),
+      ].flatMap(item => item.limit == null ? [] : [{ ...item, limit: item.limit }]) : [];
       return <div key={index} className="grid min-w-0 items-start gap-3 rounded-2xl bg-[#f0f1ff] p-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto]">
         <label className="form-label">Sporta veids<select className="form-control" value={row.sportId ?? ""} required onChange={e => updateRow(index, { sportId: e.target.value, categoryId: "", teamNumber: "1", siacNumber: "" })}><option value="">Izvēlieties sporta veidu</option>{sports.map(sport => <option key={sport.id} value={sport.id}>{sport.name}</option>)}</select></label>
         <div className="grid min-w-0 content-start gap-3">
@@ -171,10 +178,17 @@ function ParticipantForm({ sports, entries, onSave, participant, registrations }
         </div>
         {rows.length > 1 && <Button type="button" variant="ghost" size="icon" aria-label={`Noņemt ${index + 1}. sporta pieteikumu`} className="self-end text-red-700" disabled={rows.length === 1} onClick={() => setRows(values => values.filter((_, i) => i !== index))}><Trash2 /></Button>}
         {sport?.code === "winter-orienteering" && <label className="form-label sm:col-span-2">SIAC numurs (neobligāts)<input className="form-control" inputMode="numeric" maxLength={40} value={row.siacNumber ?? ""} onChange={e => updateRow(index, { siacNumber: e.target.value })} placeholder="Dalībnieka SIAC numurs" /><span className="text-xs font-normal text-muted-foreground">Ja numurs nav zināms, lauku var atstāt tukšu.</span></label>}
-        {sport?.mode === "team" && selected && (selected.requireMixedTeam || selected.totalTeamLimit !== null) && <div className="text-xs text-muted-foreground sm:col-span-2">
-          {selected.requireMixedTeam && <p>Komandā jābūt vismaz vienai meitenei un vienam zēnam.</p>}
-          {selected.totalTeamLimit !== null && <p>Komandu limits grupā (visām skolām kopā): {selected.totalTeamLimit}.</p>}
+        {limits.length > 0 && <div className="space-y-1 rounded-xl bg-white p-3 text-sm sm:col-span-2" aria-live="polite">
+          <p className="font-bold">Komandu vietas</p>
+          {limits.map(({ label, used, limit }) => {
+            const remaining = Math.max(0, limit - used);
+            return <p key={label} className={remaining === 0 ? "font-bold text-red-800" : "text-muted-foreground"}>
+              {label}: {used} no {limit} pieteiktas. {remaining === 0 ? "Limits sasniegts." : `Brīvas vietas: ${remaining}.`}
+            </p>;
+          })}
+          {limits.some(({ used, limit }) => used >= limit) && <p className="text-sm text-muted-foreground">Jaunu komandu attiecīgajā grupā vai sporta veidā vairs nevar pieteikt. Esošu komandu var papildināt, ja tajā ir vieta.</p>}
         </div>}
+        {sport?.mode === "team" && selected?.requireMixedTeam && <p className="text-xs text-muted-foreground sm:col-span-2">Komandā jābūt vismaz vienai meitenei un vienam zēnam.</p>}
         {sport?.mode === "team" && selected && selected.schoolLimit !== 1 && <label className="form-label sm:col-span-2">Komanda (skolas ietvaros)<select className="form-control" value={row.teamNumber || "1"} onChange={e => updateRow(index, { teamNumber: e.target.value })}>{Array.from({ length: Math.min(selected.schoolLimit ?? names.length + 1, names.length + 1) }, (_, i) => <option key={i + 1} value={i + 1}>{names[i] ?? numberedTeam(names.map(teamName => ({ teamName })), i + 1)}</option>)}</select><span className="text-xs font-normal">Komandas nosaukums nav jāievada.</span></label>}
       </div>;
     })}</div>
