@@ -1,4 +1,6 @@
 "use client";
+import { registrationStartNotice } from "@/lib/festival-registration";
+
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
@@ -882,7 +884,7 @@ function SettingsSection({
           <div>
             <strong>Reģistrācija atvērta</strong>
             <p className="text-sm text-[#65647b]">
-              Atļaut jaunu skolu pieteikumus
+              {registrationStartNotice} Slēdzis nosaka, vai pieteikumi būs atļauti pēc šī laika.
             </p>
           </div>
           <Switch
@@ -896,7 +898,7 @@ function SettingsSection({
         {settingError && <p role="alert" className="mt-4 rounded-xl bg-red-50 p-3 text-red-800">{settingError}</p>}
         <div className="mt-3 flex items-center justify-between gap-4 rounded-2xl bg-[#f0f1ff] p-4">
           <div><strong>Komandas sastāva labošana atvērta</strong>
-            <p className="text-sm text-[#65647b]">Atļaut apstiprinātajām skolām pievienot, labot un noņemt dalībniekus un vadītājus, kā arī pabeigt pieteikumu. Aizverot saraksti paliek apskatāmi.</p></div>
+            <p className="text-sm text-[#65647b]">No reģistrācijas sākuma atļaut apstiprinātajām skolām pievienot, labot un noņemt dalībniekus un vadītājus, kā arī pabeigt pieteikumu. Aizverot saraksti paliek apskatāmi.</p></div>
           <Switch aria-label="Komandas sastāva labošana atvērta" checked={data.settings.roster_editing_open !== "false"}
             disabled={savingSetting} onCheckedChange={value => updateSetting("roster_editing_open", String(value))} />
         </div>

@@ -1,3 +1,4 @@
+import { registrationStartNotice } from "@/lib/festival-registration";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, KeyRound } from "lucide-react";
@@ -8,6 +9,7 @@ export function FestivalHero() {
     <div className="relative mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-18 lg:py-20">
       <div className="relative z-10 max-w-2xl">
         <p className="mb-8 text-xs font-bold uppercase tracking-[.2em] text-[#c7cfff]">Latvijas skolu • Reģistrācija un rezultāti</p>
+        <p className="mb-4 font-bold text-[#d2d61d]">{registrationStartNotice}</p>
         <h1 id="festival-title"><span className="hero-title-winter">Ziemas</span><span className="hero-title-festival text-[#c7cfff]">FESTIVĀLS</span></h1>
         <p className="mt-7 max-w-md text-lg leading-7 text-white/85 sm:text-xl">Piesaki savu skolu. Pulcē komandu.<br />Tiekamies Festivālā!</p>
         <div className="mt-8 flex flex-wrap gap-3">

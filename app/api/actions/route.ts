@@ -1,3 +1,4 @@
+import { beforeRegistrationStart, festivalRegistrationOpen, registrationStartNotice } from "@/lib/festival-registration";
 import { formatPersonName } from "@/lib/person-name";
 import { resultTeamName } from "@/lib/team-results";
 import { withTransaction } from "@/db/transaction";
@@ -234,7 +235,7 @@ async function schoolView(schoolId: number) {
     entries: entryRows,
     sports: sportRows,
     requiredLeaders: requiredLeaders(participantRows.length),
-    rosterEditable: settingValues.get("roster_editing_open") !== "false" && school.status === "approved",
+    rosterEditable: festivalRegistrationOpen(settingValues.get("roster_editing_open")) && school.status === "approved",
     readiness: rosterReadiness(participantRows.length, leaderRows.length, school.rosterSubmittedAt,
       participantRows.filter(person => !entryRows.some(entry => entry.participantId === person.id)).length,
       teamRosterIssues(entryRows, participantRows, sportRows)),
@@ -587,9 +588,9 @@ export async function POST(request: Request) {
         .from(settings)
         .where(eq(settings.key, "registration_open"))
         .limit(1);
-      if (openSetting?.value === "false")
+      if (!festivalRegistrationOpen(openSetting?.value))
         return Response.json(
-          { error: "Skolu reģistrācija pašlaik ir slēgta." },
+          { error: beforeRegistrationStart() ? registrationStartNotice : "Skolu reģistrācija pašlaik ir slēgta." },
           { status: 403 },
         );
       const data = schoolRegistrationSchema.parse(payload);

@@ -1,3 +1,4 @@
+import { festivalRegistrationOpen } from "@/lib/festival-registration";
 import { and, asc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { withTransaction, type Transaction } from "@/db/transaction";
@@ -175,7 +176,7 @@ export async function mutateSchoolRoster(schoolId: number, action: string, paylo
   return withTransaction(async tx => {
     // Share-lock the switch so closing registration cannot race a roster write.
     const [editing] = await tx.select().from(settings).where(eq(settings.key, "roster_editing_open")).for("share");
-    if (editing?.value === "false") throw new Error("Komandas sastāva pievienošana un labošana ir slēgta. Sazinieties ar organizatoru.");
+    if (!festivalRegistrationOpen(editing?.value)) throw new Error("Komandas sastāva pievienošana un labošana ir slēgta. Sazinieties ar organizatoru.");
     const [school] = await tx.select().from(schools).where(eq(schools.id, schoolId)).for("update");
     if (!school || school.status !== "approved") throw new Error("Skolas pieteikums nav apstiprināts.");
 
