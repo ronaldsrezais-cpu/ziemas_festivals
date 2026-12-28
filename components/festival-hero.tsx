@@ -16,6 +16,9 @@ export function FestivalHero() {
           <Link href="/registracija" className="inline-flex min-h-13 items-center justify-center gap-6 rounded-md bg-[#d2d61d] px-6 font-bold text-[#0c0942] hover:bg-[#e6e956]">Reģistrēt skolu <ArrowRight className="size-5" /></Link>
           <Link href="/skolai" className="inline-flex min-h-13 items-center justify-center gap-3 rounded-md border border-[#c7cfff]/40 bg-[#0c0942]/50 px-5 font-medium text-white hover:bg-[#2910bf]"><KeyRound className="size-4" /> Mana skola</Link>
         </div>
+        <div className="mt-7 inline-flex max-w-full rounded-xl bg-white px-4 py-3 shadow-sm">
+          <Image src="/brand/beactive-winter.webp" alt="#BeActive Winter" width={457} height={148} className="h-auto w-36 max-w-full sm:w-44" unoptimized />
+        </div>
       </div>
       <div className="absolute right-[9%] top-[18%] hidden rotate-[-8deg] rounded-[2rem] bg-white p-6 shadow-xl md:block lg:p-8" aria-hidden="true">
         <Image src="/brand/symbol.svg" alt="" width={176} height={164} className="w-36 lg:w-48" priority />
